@@ -1,21 +1,28 @@
 ---
 name: token-saver
 description: >-
-  Cut output tokens 40-70% by removing filler while keeping every fact, number,
+  Reduce output tokens by removing filler while keeping every fact, number,
   path, command and line of code exact. Three modes: lite (~35% shorter),
-  strict (default, ~55%), ultra (~70%, terminal / agent-to-agent). Use when
-  asked for "token saver", "핵심만", "서론 빼고", "답변 짧게", "짧게 말해",
+  strict (default, ~55%), ultra (~70%, terminal / agent-to-agent). Measured
+  68.5% fewer estimated tokens on 6 hand-written KO+EN example pairs. Use
+  when asked for "token saver", "핵심만", "서론 빼고", "답변 짧게", "짧게 말해",
   "concise", "no fluff", "less tokens", "tl;dr", or when output is billed per
   token. Stays on until "token saver off" or "normal mode".
+license: MIT
+metadata:
+  version: "1.1.0"
+  author: "Pyojeong Lim"
+  repository: "https://github.com/pyojeonglim/token-saver-skill"
 ---
 
 # token-saver
 
 **Answer first. Fluff banned. Facts 100% intact.**
 
-Every output token is billed and read. Most long answers spend 40-70% of their
-tokens on greetings, restating the question, hedging, repeated summaries and
-unrequested tutorials. This skill strips that layer — not grammar, not meaning.
+Every output token is billed and read. Long answers often spend a large share
+of their tokens on greetings, restating the question, hedging, repeated
+summaries and unrequested tutorials. This skill strips that layer — not
+grammar, not meaning.
 
 > Compress the ceremony, never the truth.
 
@@ -207,4 +214,5 @@ After:
 4. Any sentence readable two ways? Rewrite in full.
 5. Destructive or security note needed? Full sentence, before the command.
 6. Measure locally: `python3 scripts/token_bench.py examples` (this repo) —
-   40-70% reduction at equal fact accuracy.
+   68.5% fewer estimated tokens on the 6 hand-written example pairs; add
+   `--check 50` to gate the average.

@@ -5,11 +5,13 @@
 <p align="center">
   <strong>1,806자를 넣으면 242자로 돌아옵니다. 사실은 그대로, 코드도 그대로.</strong><br />
   이제 AI는 "좋은 질문입니다!" 대신 답부터 말합니다.<br />
-  <sub>Claude Code · Codex · Cursor · OpenClaw용 드롭인 <code>SKILL.md</code> 하나로 한국어·영어 답변 출력 토큰을 <strong>40~70%</strong> 줄이고, 그 절감률을 직접 측정하는 무의존성 벤치마크 CLI까지 포함합니다.</sub>
+  <sub>Claude Code · Codex · Cursor · OpenClaw용 드롭인 <code>SKILL.md</code> 하나로 한국어·영어 답변의 군더더기를 걷어냅니다 — 손으로 쓴 예시 6쌍 실측 <strong>예상 토큰 68.5% 절감</strong>(휴리스틱 추정치, 실제 토크나이저 아님). 내 예시 쌍으로 직접 돌려보는 무의존성 벤치마크 CLI 포함.</sub>
 </p>
 
 <p align="center">
   <a href="https://github.com/pyojeonglim/token-saver-skill/stargazers"><img src="https://img.shields.io/github/stars/pyojeonglim/token-saver-skill?style=flat&label=Stars&logo=github&logoColor=white&color=171512" alt="GitHub Stars" /></a>
+  <a href="https://github.com/pyojeonglim/token-saver-skill/actions/workflows/bench.yml"><img src="https://github.com/pyojeonglim/token-saver-skill/actions/workflows/bench.yml/badge.svg" alt="벤치마크 CI 상태" /></a>
+  <a href="https://github.com/pyojeonglim/token-saver-skill/releases"><img src="https://img.shields.io/github/v/release/pyojeonglim/token-saver-skill?style=flat&label=release&color=0E6B63" alt="최신 릴리즈" /></a>
   <img src="https://img.shields.io/badge/%EC%98%88%EC%83%81_%ED%86%A0%ED%81%B0-%ED%8F%89%EA%B7%A0_-68.5%25-0E6B63?style=flat" alt="예상 토큰 평균 -68.5%" />
   <img src="https://img.shields.io/badge/%EB%AA%A8%EB%93%9C-lite_%C2%B7_strict_%C2%B7_ultra-C4502A?style=flat" alt="모드: lite · strict · ultra" />
   <img src="https://img.shields.io/badge/%EC%96%B8%EC%96%B4-%ED%95%9C%EA%B5%AD%EC%96%B4_%2B_English-3182F6?style=flat" alt="언어: 한국어 + English" />
@@ -18,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="#%EC%84%A4%EC%B9%98">설치</a> · <a href="#before--after">Before / After</a> · <a href="#3%EB%8B%A8%EA%B3%84-%EC%95%95%EC%B6%95-%EB%AA%A8%EB%93%9C">3단계 모드</a> · <a href="#%EC%82%AD%EC%A0%9C-%EA%B8%88%EC%A7%80-%EB%AA%A9%EB%A1%9D-fluff-ban-list">금지 목록</a> · <a href="#%EC%A0%88%EB%8C%80-%EC%83%9D%EB%9E%B5-%EA%B8%88%EC%A7%80-%EC%95%88%EC%A0%84-%EC%9E%A5%EC%B9%98">안전 장치</a> · <a href="#%EB%B2%A4%EC%B9%98%EB%A7%88%ED%81%AC-token_benchpy">벤치마크</a> · <a href="#%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EB%B3%84-%EC%84%A4%EC%B9%98%EB%B2%95">에이전트별 설치</a>
+  <a href="#skillmd란">SKILL.md란?</a> · <a href="#%EC%A7%80%EC%9B%90-%EB%8F%84%EA%B5%AC">지원 도구</a> · <a href="#%EC%84%A4%EC%B9%98">설치</a> · <a href="#before--after">Before / After</a> · <a href="#3%EB%8B%A8%EA%B3%84-%EC%95%95%EC%B6%95-%EB%AA%A8%EB%93%9C">3단계 모드</a> · <a href="#%EC%82%AD%EC%A0%9C-%EA%B8%88%EC%A7%80-%EB%AA%A9%EB%A1%9D-fluff-ban-list">금지 목록</a> · <a href="#%EC%A0%88%EB%8C%80-%EC%83%9D%EB%9E%B5-%EA%B8%88%EC%A7%80-%EC%95%88%EC%A0%84-%EC%9E%A5%EC%B9%98">안전 장치</a> · <a href="#%EB%B2%A4%EC%B9%98%EB%A7%88%ED%81%AC-token_benchpy">벤치마크</a> · <a href="#%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EB%B3%84-%EC%84%A4%EC%B9%98%EB%B2%95">에이전트별 설치</a>
 </p>
 
 ---
@@ -41,6 +43,26 @@ npx skills add pyojeonglim/token-saver-skill
 
 그 다음 평소처럼 말하거나 **`/token-saver`**, **"핵심만"**, **"서론 빼고"**라고 하면 됩니다.
 레벨 전환은 언제든: `/token-saver lite` · `/token-saver strict` · `/token-saver ultra` · `/token-saver off`.
+
+---
+
+## SKILL.md란?
+
+`SKILL.md`는 YAML frontmatter가 붙은 Markdown 파일 하나로, Claude Code·Codex·Cursor·OpenClaw 같은 에이전틱 코딩 도구가 세션 동안 지켜야 할 상시 지침으로 읽어 들이는 스킬 정의서입니다. 런타임도, API 키도 필요 없습니다. 이 저장소는 답변 문체에만 집중하는 `SKILL.md` 하나입니다 — AI 답변의 군더더기 층을 금지하고, 숫자·경로·명령어·코드는 한 글자도 바꾸지 않게 합니다.
+
+비용은 먼저 밝혀 둡니다: 이 `SKILL.md`는 8,875자 ≈ **예상 입력 토큰 2,342개**(벤치마크와 같은 휴리스틱, frontmatter 포함)로 세션당 한 번 읽힙니다. 세션이 짧거나 코드가 답의 대부분이면 순절감은 더 작습니다 — [벤치마크](#벤치마크-token_benchpy) 아래 '솔직한 참고'를 참고하세요.
+
+## 지원 도구
+
+| 도구 | 읽는 위치 | 설치 |
+|---|---|---|
+| **Claude Code** | `.claude/skills/token-saver/SKILL.md`(프로젝트) 또는 `~/.claude/skills/token-saver/SKILL.md`(전역) | `npx skills add pyojeonglim/token-saver-skill -g` 또는 파일 복사 |
+| **Codex CLI** | `~/.codex/skills/token-saver/SKILL.md` 또는 `.codex/skills/token-saver/SKILL.md` | `npx skills add pyojeonglim/token-saver-skill -g` 또는 파일 복사 |
+| **Cursor** | 프로젝트 규칙 `.cursor/rules/token-saver.mdc`, 또는 agent skills 경로 | 파일 복사 또는 `npx skills add pyojeonglim/token-saver-skill` |
+| **OpenClaw** | `~/.openclaw/skills/token-saver/SKILL.md` 또는 워크스페이스 `skills/` | `npx skills add pyojeonglim/token-saver-skill -g` 또는 파일 복사 |
+| **그 외 채팅 에이전트** (ChatGPT, Claude.ai, Gemini, 로컬 모델…) | 원문 `SKILL.md` URL 또는 파일을 그대로 붙여넣기 | 설치 불필요 |
+
+도구별 명령은 [에이전트별 설치법](#%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EB%B3%84-%EC%84%A4%EC%B9%98%EB%B2%95)에 있습니다.
 
 ---
 
@@ -82,7 +104,7 @@ npx skills add pyojeonglim/token-saver-skill
 </tr>
 </table>
 
-**진단·포트 번호·명령어는 똑같고, 토큰만 84% 줄었습니다.** 20줄 설정 전체 복붙은 diff로, 5단계 튜토리얼은 확인 명령 한 줄로 바뀌었습니다.
+**진단·포트 번호·명령어는 똑같고, 예상 토큰만 84.1% 줄었습니다.** 20줄 설정 전체 복붙은 diff로, 5단계 튜토리얼은 확인 명령 한 줄로 바뀌었습니다.
 
 한국어도 원어민처럼 동작합니다 — 조사와 어미는 남기고, 의례적인 말만 걷어냅니다:
 
@@ -233,7 +255,13 @@ Totals:  chars -67.9%  ·  words -73.3%  ·  tokens -68.6%
 token_bench: PASS — average token reduction 68.5% >= 50.0% (6 pairs).
 ```
 
-> **솔직한 참고:** 위 수치는 손으로 쓴 예시 쌍을 측정한 *출력 크기*이고, 모델 A/B 실험이 아닙니다. 토큰 수는 어림치이지 실제 토크나이저가 아닙니다. 질문 종류에 따라 달라집니다 — 코드 자체가 답인 질문은 절감률이 낮습니다(`06_ko_code_review` -47.6%). 스킬이 보장하는 건 *군더더기* 제거이지 고정 비율이 아닙니다. 규칙은 세션당 한 번 약 1,200 입력 토큰이 들고, 입출력 단가가 같고 프롬프트 캐시가 차가운 과금제에서는 순절감이 줄어듭니다.
+> **솔직한 참고:** 위 수치는 손으로 쓴 예시 쌍 6개를 측정한 *출력 크기*이고, 모델 A/B 실험이 아닙니다. 토큰 수는 어림치이지 실제 토크나이저가 아닙니다. 질문 종류에 따라 달라집니다 — 코드 자체가 답인 질문은 절감률이 낮습니다(`06_ko_code_review` -47.6%). 스킬이 보장하는 건 *군더더기* 층의 제거이지 고정 비율이 아닙니다. 입력 쪽도 밝히면 `SKILL.md`는 8,875자 ≈ 같은 휴리스틱 기준 **예상 입력 토큰 2,342개**(frontmatter 포함)로 세션당 한 번 읽힙니다 — 직접 재보려면:
+>
+> ```sh
+> python3 -c "import sys; sys.path.insert(0, 'scripts'); from token_bench import estimate_tokens; print(round(estimate_tokens(open('SKILL.md', encoding='utf-8').read())))"
+> ```
+>
+> 입출력 단가가 같고 프롬프트 캐시가 차가운 과금제에서는 순절감이 줄어듭니다.
 
 ---
 
@@ -373,6 +401,13 @@ token-saver-skill/
 │   ├── 04_ko_work_summary_email.strict.{before,after}.md
 │   ├── 05_agent_build_fix.ultra.{before,after}.md
 │   └── 06_ko_code_review.strict.{before,after}.md
+├── .github/
+│   ├── workflows/bench.yml  # CI: py_compile + token_bench.py --check 50
+│   ├── ISSUE_TEMPLATE/
+│   └── pull_request_template.md
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── SECURITY.md
 ├── README.md / README.ko.md
 ├── CHANGELOG.md
 └── LICENSE (MIT)
@@ -386,7 +421,7 @@ cp 압축답변.md examples/07_my_case.strict.after.md
 python3 scripts/token_bench.py examples
 ```
 
-좋은 쌍의 기준: `after` 파일에 `before`에서 실제로 필요했던 **모든 숫자·경로·명령어·에러 메시지·부정어**가 남아 있고, 코드가 여전히 실행되어야 합니다.
+좋은 쌍의 기준: `after` 파일에 `before`에서 실제로 필요했던 **모든 숫자·경로·명령어·에러 메시지·부정어**가 남아 있고, 코드가 여전히 실행되어야 합니다. CI가 push마다 `token_bench.py examples --check 50`을 돌리므로 저장소 평균은 50% 이상을 유지해야 합니다. 자세한 내용은 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

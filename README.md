@@ -4,12 +4,14 @@
 
 <p align="center">
   <strong>1,806 characters in. 242 out. Same facts, same code.</strong><br />
-  Your AI agent stops saying "Great question!" and starts saying the answer.<br />
-  <sub>A drop-in <code>SKILL.md</code> for Claude Code · Codex · Cursor · OpenClaw that cuts output tokens <strong>40–70%</strong> in Korean &amp; English — plus a zero-dependency benchmark CLI that proves it.</sub>
+  Your AI agent skips "Great question!" and starts with the answer.<br />
+  <sub>A drop-in <code>SKILL.md</code> for Claude Code · Codex · Cursor · OpenClaw that removes conversational filler in Korean &amp; English — measured <strong>68.5% fewer estimated tokens</strong> on 6 hand-written before/after pairs (heuristic estimate, not a tokenizer) — plus a zero-dependency benchmark CLI you can run on your own pairs.</sub>
 </p>
 
 <p align="center">
   <a href="https://github.com/pyojeonglim/token-saver-skill/stargazers"><img src="https://img.shields.io/github/stars/pyojeonglim/token-saver-skill?style=flat&label=Stars&logo=github&logoColor=white&color=171512" alt="GitHub Stars" /></a>
+  <a href="https://github.com/pyojeonglim/token-saver-skill/actions/workflows/bench.yml"><img src="https://github.com/pyojeonglim/token-saver-skill/actions/workflows/bench.yml/badge.svg" alt="Benchmark CI status" /></a>
+  <a href="https://github.com/pyojeonglim/token-saver-skill/releases"><img src="https://img.shields.io/github/v/release/pyojeonglim/token-saver-skill?style=flat&label=release&color=0E6B63" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/est._tokens_-68.5%25_avg-0E6B63?style=flat" alt="Estimated tokens: -68.5% average" />
   <img src="https://img.shields.io/badge/modes-lite_%C2%B7_strict_%C2%B7_ultra-C4502A?style=flat" alt="Modes: lite · strict · ultra" />
   <img src="https://img.shields.io/badge/languages-%ED%95%9C%EA%B5%AD%EC%96%B4_%2B_English-3182F6?style=flat" alt="Languages: 한국어 + English" />
@@ -18,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#before--after">Before / After</a> · <a href="#three-modes">Three modes</a> · <a href="#fluff-ban-list">Fluff Ban List</a> · <a href="#never-compressed-safety-guardrails">Guardrails</a> · <a href="#benchmark-token_benchpy">Benchmark</a> · <a href="#install-details-per-agent">Agents</a>
+  <a href="#what-is-a-skillmd">What is a SKILL.md?</a> · <a href="#works-with">Works with</a> · <a href="#before--after">Before / After</a> · <a href="#three-modes">Three modes</a> · <a href="#fluff-ban-list">Fluff Ban List</a> · <a href="#never-compressed-safety-guardrails">Guardrails</a> · <a href="#benchmark-token_benchpy">Benchmark</a> · <a href="#install-details-per-agent">Install</a>
 </p>
 
 ---
@@ -42,6 +44,26 @@ npx skills add pyojeonglim/token-saver-skill
 
 Then talk normally — or say **`/token-saver`**, **"핵심만"**, **"서론 빼고"**, **"answer concisely, no fluff"**.
 Switch levels any time: `/token-saver lite` · `/token-saver strict` · `/token-saver ultra` · `/token-saver off`.
+
+---
+
+## What is a SKILL.md?
+
+A `SKILL.md` is a Markdown file with YAML frontmatter that agentic coding tools (Claude Code, Codex, Cursor, OpenClaw) load as standing instructions for a session. One file, no runtime, no API keys. This repo is a single such file focused on answer style: it bans the filler layer of AI answers and keeps every fact, number, path, command and line of code exact.
+
+The cost, stated up front: this `SKILL.md` is 8,875 characters ≈ **2,342 estimated input tokens** by the same heuristic as the benchmark (frontmatter included), loaded once per session. On short sessions or code-heavy answers the net saving is smaller — see the honest note under [Benchmark](#benchmark-token_benchpy).
+
+## Works with
+
+| Tool | How it loads | Install |
+|---|---|---|
+| **Claude Code** | `.claude/skills/token-saver/SKILL.md` (project) or `~/.claude/skills/token-saver/SKILL.md` (global) | `npx skills add pyojeonglim/token-saver-skill -g`, or copy the file |
+| **Codex CLI** | `~/.codex/skills/token-saver/SKILL.md` or `.codex/skills/token-saver/SKILL.md` | `npx skills add pyojeonglim/token-saver-skill -g`, or copy the file |
+| **Cursor** | project rule `.cursor/rules/token-saver.mdc`, or via agent skills | copy the file, or `npx skills add pyojeonglim/token-saver-skill` |
+| **OpenClaw** | `~/.openclaw/skills/token-saver/SKILL.md` or workspace `skills/` | `npx skills add pyojeonglim/token-saver-skill -g`, or copy the file |
+| **Any other chat agent** (ChatGPT, Claude.ai, Gemini, local models…) | paste the raw `SKILL.md` URL or the file itself | no install needed |
+
+Per-tool commands are in [Install details](#install-details-per-agent).
 
 ---
 
@@ -83,7 +105,7 @@ A real pair from [`examples/01_en_debug_502.strict.before.md`](examples/01_en_de
 </tr>
 </table>
 
-**Same diagnosis, same port numbers, same command. 84% fewer tokens.** The full config dump became a diff; the 5-step tutorial became one verify line.
+**Same diagnosis, same port numbers, same command. 84.1% fewer estimated tokens.** The full config dump became a diff; the 5-step tutorial became one verify line.
 
 Korean works natively too — particles stay, ceremony goes:
 
@@ -231,7 +253,13 @@ Totals:  chars -67.9%  ·  words -73.3%  ·  tokens -68.6%
 token_bench: PASS — average token reduction 68.5% >= 50.0% (6 pairs).
 ```
 
-> **Honest note:** these are *output* size measurements on hand-written example pairs, not a model A/B study. The estimate is a heuristic, not a tokenizer. Your mileage varies by question type — questions that need real code output save less (see `06_ko_code_review`, −47.6%, where the diff itself is the payload). What is guaranteed by the skill is the *fluff* layer, not a fixed ratio. The rules cost ~1,200 input tokens once per session; on pay-per-request plans where input and output have the same price and the prompt cache is cold, the net saving is smaller.
+> **Honest note:** these are *output* size measurements on 6 hand-written example pairs, not a model A/B study. The estimate is a heuristic, not a tokenizer. Your mileage varies by question type — questions that need real code output save less (see `06_ko_code_review`, −47.6%, where the diff itself is the payload). What the skill guarantees is the removal of the *fluff* layer, not a fixed ratio. On the input side, `SKILL.md` is 8,875 characters ≈ 2,342 estimated tokens by the same heuristic (frontmatter included), loaded once per session — re-measure it yourself:
+>
+> ```sh
+> python3 -c "import sys; sys.path.insert(0, 'scripts'); from token_bench import estimate_tokens; print(round(estimate_tokens(open('SKILL.md', encoding='utf-8').read())))"
+> ```
+>
+> On pay-per-request plans where input and output cost the same and the prompt cache is cold, the net saving is smaller.
 
 ---
 
@@ -365,6 +393,13 @@ token-saver-skill/
 │   ├── 04_ko_work_summary_email.strict.{before,after}.md
 │   ├── 05_agent_build_fix.ultra.{before,after}.md
 │   └── 06_ko_code_review.strict.{before,after}.md
+├── .github/
+│   ├── workflows/bench.yml  # CI: py_compile + token_bench.py --check 50
+│   ├── ISSUE_TEMPLATE/
+│   └── pull_request_template.md
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── SECURITY.md
 ├── README.md / README.ko.md
 ├── CHANGELOG.md
 └── LICENSE (MIT)
@@ -378,7 +413,7 @@ cp your-concise-answer.md examples/07_my_case.strict.after.md
 python3 scripts/token_bench.py examples
 ```
 
-Rule of thumb for a valid pair: the `after` file must contain **every number, path, command, error message and negation** from the `before` file that was actually needed — plus the code must still run.
+Rule of thumb for a valid pair: the `after` file must contain **every number, path, command, error message and negation** from the `before` file that was actually needed — plus the code must still run. CI runs `token_bench.py examples --check 50` on every push, so the repo average has to stay at or above 50%. More in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
