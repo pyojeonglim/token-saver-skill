@@ -1,0 +1,33 @@
+name: bench
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile benchmark CLI
+        run: python3 -m py_compile scripts/token_bench.py
+
+      - name: Check SKILL.md frontmatter
+        run: python3 -c "import pathlib; t=pathlib.Path('SKILL.md').read_text(encoding='utf-8'); f=t.split('---',2)[1]; assert all(k in f for k in ('name:','description:','license:','metadata:')); print('SKILL.md frontmatter OK')"
+
+      - name: Benchmark gate (average >= 50%)
+        run: python3 scripts/token_bench.py examples --check 50
+
+      - name: Write JSON snapshot
+        run: python3 scripts/token_bench.py examples --json > bench.json
+
+      - name: Assert snapshot values
+        run: python3 -c "import json; s=json.load(open('bench.json',encoding='utf-8'))['summary']; assert s['pairs']==6, s; assert 50.0 <= s['avg_token_reduction_pct'] <= 90.0, s; assert s['min_token_reduction_pct'] >= 40.0, s; print('bench.json OK', s['pairs'], 'pairs, avg', s['avg_token_reduction_pct'], '%, min', s['min_token_reduction_pct'], '%')"
